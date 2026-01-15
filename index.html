@@ -1,0 +1,1008 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sanaré | Biobanco & Bioinformática (Plan de Implementación)</title>
+  <meta name="description" content="Guía visual para construir Biobanco y Bioinformática en Sanaré, articulado con capacidades de Nomad Genetics." />
+
+  <style>
+    :root{
+      --bg:#0b0b0d;
+      --panel:#111116;
+      --card:#15151c;
+      --card2:#1a1a24;
+      --text:#f5f3f1;
+      --muted:#b9b2ad;
+      --muted2:#8e8782;
+
+      /* Sanaré vibe: salmon/rose */
+      --brand:#d8a7a0;
+      --brand2:#b8847c;
+      --accent:#e9c7c2;
+      --ok:#7ee787;
+      --warn:#ffd479;
+      --danger:#ff6b6b;
+
+      --stroke: rgba(255,255,255,.10);
+      --stroke2: rgba(216,167,160,.25);
+      --shadow: 0 18px 50px rgba(0,0,0,.45);
+
+      --radius: 18px;
+      --radius2: 14px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background:
+        radial-gradient(900px 500px at 20% 10%, rgba(216,167,160,.20), transparent 55%),
+        radial-gradient(900px 500px at 80% 15%, rgba(233,199,194,.12), transparent 55%),
+        radial-gradient(900px 700px at 50% 85%, rgba(184,132,124,.12), transparent 58%),
+        linear-gradient(180deg, #07070a 0%, #0b0b0d 100%);
+      color:var(--text);
+    }
+
+    a{color:var(--accent); text-decoration:none}
+    a:hover{text-decoration:underline}
+
+    .wrap{max-width:1200px; margin:0 auto; padding:28px 18px 60px}
+    .top{
+      display:flex; gap:18px; align-items:center; justify-content:space-between;
+      padding:18px 18px;
+      border:1px solid var(--stroke);
+      background: linear-gradient(180deg, rgba(21,21,28,.88), rgba(17,17,22,.72));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      position:sticky; top:10px; z-index:20;
+      backdrop-filter: blur(10px);
+    }
+    .brand{
+      display:flex; gap:14px; align-items:center; min-width: 240px;
+    }
+    .logo{
+      width:170px; max-width:40vw; height:auto;
+      filter: drop-shadow(0 10px 24px rgba(0,0,0,.45));
+    }
+    .titleblock{display:flex; flex-direction:column; gap:4px}
+    .kicker{
+      font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+      color:var(--muted2);
+    }
+    h1{
+      margin:0; font-size:18px; line-height:1.15; letter-spacing:.02em;
+      font-weight:650;
+    }
+    .sub{
+      color:var(--muted); font-size:13px; line-height:1.35;
+      max-width: 520px;
+    }
+
+    .actions{
+      display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;
+    }
+    .btn{
+      border:1px solid var(--stroke2);
+      background: linear-gradient(180deg, rgba(216,167,160,.18), rgba(216,167,160,.08));
+      color:var(--text);
+      padding:10px 12px;
+      border-radius: 999px;
+      font-size:13px;
+      cursor:pointer;
+      transition: transform .12s ease, border-color .12s ease, background .12s ease;
+      display:inline-flex; gap:8px; align-items:center;
+      user-select:none;
+    }
+    .btn:hover{transform: translateY(-1px); border-color: rgba(216,167,160,.55)}
+    .btn:active{transform: translateY(0px) scale(.99)}
+    .btn.secondary{
+      background: rgba(255,255,255,.04);
+      border-color: var(--stroke);
+      color: var(--muted);
+    }
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.03);
+      padding:8px 10px;
+      border-radius: 999px;
+      font-size:12px;
+      color: var(--muted);
+    }
+    .dot{width:8px;height:8px;border-radius:50%}
+    .dot.ok{background:var(--ok)}
+    .dot.w{background:var(--warn)}
+    .dot.d{background:var(--danger)}
+    .grid{
+      margin-top:18px;
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap:14px;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns:1fr}
+      .top{position:relative; top:auto}
+      .brand{min-width:auto}
+    }
+
+    .card{
+      border:1px solid var(--stroke);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(21,21,28,.82), rgba(17,17,22,.74));
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding:16px 16px 10px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+      display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+    }
+    .card h2{
+      margin:0;
+      font-size:15px;
+      letter-spacing:.01em;
+    }
+    .card p{margin:8px 0 0; color:var(--muted); font-size:13px; line-height:1.5}
+    .card .bd{padding:14px 16px 16px}
+
+    .tabs{
+      display:flex; gap:10px; flex-wrap:wrap;
+      padding:10px 16px 0;
+    }
+    .tab{
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.03);
+      color: var(--muted);
+      padding:10px 12px;
+      border-radius: 999px;
+      cursor:pointer;
+      font-size:13px;
+      display:inline-flex; align-items:center; gap:8px;
+      user-select:none;
+    }
+    .tab.active{
+      border-color: rgba(216,167,160,.55);
+      color: var(--text);
+      background: linear-gradient(180deg, rgba(216,167,160,.18), rgba(216,167,160,.08));
+    }
+    .badge{
+      font-size:11px;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid var(--stroke);
+      color: var(--muted);
+    }
+
+    .flow{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:10px;
+    }
+    .step{
+      border:1px solid rgba(255,255,255,.08);
+      background: linear-gradient(180deg, rgba(26,26,36,.75), rgba(21,21,28,.72));
+      border-radius: var(--radius2);
+      padding:12px 12px;
+      display:flex; gap:12px; align-items:flex-start;
+    }
+    .num{
+      width:30px;height:30px;border-radius:10px;
+      border:1px solid rgba(216,167,160,.35);
+      background: rgba(216,167,160,.10);
+      display:flex; align-items:center; justify-content:center;
+      color: var(--accent);
+      font-weight:700;
+      flex: 0 0 auto;
+    }
+    .step h3{
+      margin:0;
+      font-size:13px;
+      letter-spacing:.01em;
+    }
+    .step ul{
+      margin:8px 0 0;
+      padding:0 0 0 18px;
+      color: var(--muted);
+      font-size:13px;
+      line-height:1.5;
+    }
+    .meta{
+      margin-top:8px;
+      display:flex; flex-wrap:wrap; gap:8px;
+    }
+    .chip{
+      font-size:11px;
+      padding:5px 8px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.09);
+      background: rgba(255,255,255,.03);
+      color: var(--muted);
+    }
+    .chip.brand{border-color: rgba(216,167,160,.25); color: var(--accent)}
+    .chip.ok{border-color: rgba(126,231,135,.25); color: rgba(126,231,135,.95)}
+    .chip.w{border-color: rgba(255,212,121,.25); color: rgba(255,212,121,.95)}
+
+    .twoCol{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+    @media (max-width: 720px){
+      .twoCol{grid-template-columns:1fr}
+    }
+
+    .callout{
+      border:1px dashed rgba(216,167,160,.35);
+      background: rgba(216,167,160,.06);
+      border-radius: var(--radius2);
+      padding:12px;
+      color: var(--muted);
+      font-size:13px;
+      line-height:1.5;
+    }
+    .callout strong{color: var(--text)}
+
+    .acc{
+      border:1px solid rgba(255,255,255,.07);
+      border-radius: var(--radius2);
+      overflow:hidden;
+      background: rgba(255,255,255,.02);
+    }
+    .acc button{
+      width:100%;
+      text-align:left;
+      padding:12px 12px;
+      background: transparent;
+      color: var(--text);
+      border:0;
+      cursor:pointer;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      font-size:13px;
+    }
+    .acc button span{color: var(--muted)}
+    .acc .panel{
+      padding:0 12px 12px;
+      color: var(--muted);
+      font-size:13px;
+      line-height:1.55;
+      display:none;
+    }
+    .acc.open .panel{display:block}
+    .chev{opacity:.9}
+
+    .checklist{
+      display:grid;
+      gap:8px;
+      margin-top:6px;
+    }
+    label.ck{
+      display:flex; gap:10px; align-items:flex-start;
+      padding:10px 10px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.03);
+      cursor:pointer;
+      user-select:none;
+    }
+    label.ck:hover{border-color: rgba(216,167,160,.35)}
+    input[type="checkbox"]{
+      margin-top:2px;
+      width:16px;height:16px;
+      accent-color: var(--brand);
+      cursor:pointer;
+      flex:0 0 auto;
+    }
+    .ck .t{display:flex; flex-direction:column; gap:3px}
+    .ck .t b{font-size:13px; font-weight:650; color: var(--text)}
+    .ck .t small{font-size:12px; color: var(--muted)}
+    .ck.done{
+      opacity:.85;
+      border-color: rgba(126,231,135,.25);
+      background: rgba(126,231,135,.06);
+    }
+
+    .mini{
+      display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+      margin-top:10px;
+    }
+    .progress{
+      flex: 1 1 260px;
+      height:10px;
+      background: rgba(255,255,255,.06);
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.06);
+      overflow:hidden;
+      min-width: 220px;
+    }
+    .bar{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, rgba(216,167,160,.95), rgba(233,199,194,.9));
+      border-radius:999px;
+      transition: width .25s ease;
+    }
+    .pct{
+      font-size:12px;
+      color: var(--muted);
+      display:flex; align-items:center; gap:8px;
+      white-space:nowrap;
+    }
+
+    .footer{
+      margin-top:14px;
+      color: var(--muted2);
+      font-size:12px;
+      line-height:1.5;
+    }
+
+    /* print */
+    @media print{
+      .top{position:relative; top:auto}
+      .btn, .tabs{display:none !important}
+      body{background:#fff; color:#111}
+      .card{box-shadow:none}
+      .logo{filter:none}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+
+    <!-- ======= HEADER / TOP BAR ======= -->
+    <div class="top">
+      <div class="brand">
+        <!-- Ajusta esta ruta según tu proyecto -->
+        <img class="logo" src="assets/img/sanare_logo.png" alt="Sanaré - Centro oncológico y alta especialidad" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='block';" />
+        <div id="logoFallback" style="display:none">
+          <div class="pill"><span class="dot w"></span>Logo no encontrado: revisa <b style="color:var(--text);margin-left:6px">assets/img/sanare_logo.png</b></div>
+        </div>
+        <div class="titleblock">
+          <div class="kicker">SANARÉ · CENTRO ONCOLÓGICO Y ALTA ESPECIALIDAD</div>
+          <h1>Biobanco + Bioinformática</h1>
+          <div class="sub">
+            Mapa de implementación para crear y operar ambos procesos en Sanaré,
+            articulando capacidades con <b>Nomad Genetics</b> (genómica/diagnóstico y analítica).
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <div class="pill" title="Estado rápido">
+          <span class="dot ok"></span> Enfoque: procesos y requisitos
+        </div>
+        <button class="btn secondary" id="btnReset">Reset checklist</button>
+        <button class="btn" onclick="window.print()">Imprimir / PDF</button>
+      </div>
+    </div>
+
+    <!-- ======= MAIN GRID ======= -->
+    <div class="grid">
+
+      <!-- LEFT: Tabs + Processes -->
+      <div class="card">
+        <div class="hd">
+          <div>
+            <h2>Ruta visual de implementación</h2>
+            <p>Selecciona una pestaña. Cada fase incluye: objetivo, entregables, infraestructura, roles y controles.</p>
+          </div>
+          <span class="badge" id="tabHint">Modo: Biobanco</span>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Biobanco o Bioinformática">
+          <div class="tab active" role="tab" aria-selected="true" tabindex="0" data-tab="biobanco">🧫 BIOBANCO <span class="badge">muestras</span></div>
+          <div class="tab" role="tab" aria-selected="false" tabindex="-1" data-tab="bioinfo">🧬 BIOINFORMÁTICA <span class="badge">datos</span></div>
+          <div class="tab" role="tab" aria-selected="false" tabindex="-1" data-tab="integracion">🔗 INTEGRACIÓN <span class="badge">Sanaré + Nomad</span></div>
+        </div>
+
+        <div class="bd">
+          <!-- ======= TAB: BIOBANCO ======= -->
+          <section id="tab-biobanco" class="tabPanel">
+            <div class="callout">
+              <strong>Definición:</strong> Un <b>biobanco</b> es el sistema (legal + operativo + tecnológico) para
+              <b>capturar, procesar, almacenar y trazar</b> muestras biológicas con calidad y consentimiento,
+              para investigación, soporte clínico y desarrollo de diagnósticos.
+            </div>
+
+            <div style="height:12px"></div>
+
+            <div class="flow">
+              <div class="step">
+                <div class="num">1</div>
+                <div>
+                  <h3>Gobernanza, ética y legal (base del biobanco)</h3>
+                  <ul>
+                    <li>Modelo de consentimiento informado (uso clínico, investigación, futuro uso secundario).</li>
+                    <li>Políticas de privacidad y manejo de datos sensibles (paciente + muestra).</li>
+                    <li>Comité de Bioética / revisión (interno o aliado).</li>
+                    <li>Acuerdos: transferencia de material (MTA), colaboración, y acceso a muestras.</li>
+                  </ul>
+                  <div class="meta">
+                    <span class="chip brand">Sanaré: clínica + consentimiento</span>
+                    <span class="chip brand">Nomad: datos/genómica</span>
+                    <span class="chip w">Entregables: SOP + formatos</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="step">
+                <div class="num">2</div>
+                <div>
+                  <h3>Diseño operativo (qué muestras, por qué, y cómo)</h3>
+                  <ul>
+                    <li>Catálogo de muestras: sangre, plasma, suero, tejido FFPE, saliva, etc.</li>
+                    <li>Criterios de inclusión/exclusión (oncología, crónicos, controles).</li>
+                    <li>Mapa de flujo: recolección → transporte → recepción → procesamiento → almacenamiento.</li>
+                    <li>Definir “cadena de custodia” y tiempos máximos por tipo de muestra.</li>
+                  </ul>
+                  <div class="meta">
+                    <span class="chip">Roles: enfermería, laboratorio, QA</span>
+                    <span class="chip ok">KPI: tiempo a congelación</span>
+                    <span class="chip w">KPI: tasa de rechazos</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="step">
+                <div class="num">3</div>
+                <div>
+                  <h3>Infraestructura y equipamiento (mínimo viable → escalable)</h3>
+                  <ul>
+                    <li>Área de recepción/triage y procesamiento (centrífuga, cabina, pipetas, consumibles).</li>
+                    <li>Almacenamiento: ultracongelador -80°C, congeladores, nitrógeno (si aplica).</li>
+                    <li>Respaldo: energía (UPS/planta), alarmas, monitoreo de temperatura 24/7.</li>
+                    <li>Control de inventario: ubicación (rack/box/posición) y códigos únicos.</li>
+                  </ul>
+                  <div class="meta">
+                    <span class="chip">CapEx: equipos</span>
+                    <span class="chip">OpEx: consumibles + mantenimiento</span>
+                    <span class="chip w">Riesgo: continuidad eléctrica</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="step">
+                <div class="num">4</div>
+                <div>
+                  <h3>SOPs, calidad y trazabilidad (QA/QC)</h3>
+                  <ul>
+                    <li>SOP por tipo de muestra: etiquetado, centrifugado, alicuotado, almacenamiento.</li>
+                    <li>Control de calidad: hemólisis, volumen, integridad; criterios de aceptación.</li>
+                    <li>Auditoría: quién tomó, procesó, movió, y liberó una muestra.</li>
+                    <li>Capacitación + bitácoras + desviaciones (CAPA).</li>
+                  </ul>
+                  <div class="meta">
+                    <span class="chip ok">Salida: biobanco confiable</span>
+                    <span class="chip">Recomendado: LIMS</span>
+                    <span class="chip w">Sin SOP = no escalable</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="step">
+                <div class="num">5</div>
+                <div>
+                  <h3>Digital: LIMS / registro y trazabilidad</h3>
+                  <ul>
+                    <li>ID único: paciente → episodio → muestra → alícuotas → ubicación.</li>
+                    <li>Registro de metadatos: diagnóstico, tratamiento, fecha/hora, condiciones.</li>
+                    <li>Integración con Nomad: envío de muestras para genómica / biomarcadores.</li>
+                    <li>Panel de control: stock de muestras, alertas de freezer, vencimientos.</li>
+                  </ul>
+                  <div class="meta">
+                    <span class="chip brand">Sanaré: captura clínica</span>
+                    <span class="chip brand">Nomad: análisis y reportes</span>
+                    <span class="chip ok">Entrega: trazabilidad punta a punta</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="step">
+                <div class="num">6</div>
+                <div>
+                  <h3>Acceso y explotación (investigación, clínica, alianzas)</h3>
+                  <ul>
+                    <li>Catálogo “disponible para proyectos” (sin datos identificables).</li>
+                    <li>Proceso de solicitud: evaluación, aprobación, MTA, y entrega controlada.</li>
+                    <li>Modelo de negocio: servicios, convenios, co-desarrollo, estudios observacionales.</li>
+                    <li>Publicaciones, evidencia y retroalimentación clínica (mejora continua).</li>
+                  </ul>
+                  <div class="meta">
+                    <span class="chip">Modelo: comité de acceso</span>
+                    <span class="chip w">Riesgo: uso secundario sin consentimiento</span>
+                    <span class="chip ok">Impacto: investigación + mejores decisiones</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ======= TAB: BIOINFO ======= -->
+          <section id="tab-bioinfo" class="tabPanel" style="display:none">
+            <div class="callout">
+              <strong>Definición:</strong> La <b>bioinformática</b> es la fábrica de datos:
+              convierte señales (laboratorio, secuenciación, biomarcadores, expediente) en
+              <b>resultados reproducibles</b> (pipelines, QC, interpretación y reportes).
+            </div>
+
+            <div style="height:12px"></div>
+
+            <div class="flow">
+              <div class="step">
+                <div class="num">1</div>
+                <div>
+                  <h3>Fuentes de datos y estandarización</h3>
+                  <ul>
+                    <li>Entradas: FASTQ/BAM/VCF, biomarcadores, patología, labs, expediente.</li>
+                    <li>Estándares: nomenclatura, formatos, diccionario de datos y versionado.</li>
+                    <li>Identidad: pseudonimización (evitar PHI en archivos de análisis).</li>
+                    <li>Definir “mínimos” para análisis válido (calidad y completitud).</li>
+                  </ul>
+                  <div class="meta">
+                    <span class="chip brand">Nomad: genómica + pipelines</span>
+                    <span class="chip brand">Sanaré: datos clínicos</span>
+                    <span class="chip w">Entrega: diccionario de datos</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="step">
+                <div class="num">2</div>
+                <div>
+                  <h3>Pipelines reproducibles (automatizados)</h3>
+                  <ul>
+                    <li>QC y preprocesamiento (calidad, filtros, contaminación, cobertura).</li>
+                    <li>Llamado de variantes / expresión / biomarcadores según el estudio.</li>
+                    <li>Annotation e interpretación (bases de datos, evidencia, guías clínicas).</li>
+                    <li>Orquestación: workflows (Nextflow/Snakemake) + contenedores (Docker).</li>
+                  </ul>
+                  <div class="meta">
+                    <span class="chip ok">Regla: reproducible y auditable</span>
+                    <span class="chip">Entrega: pipeline versionado</span>
+                    <span class="chip w">Riesgo: “scripts sueltos”</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="step">
+                <div class="num">3</div>
+                <div>
+                  <h3>Infra de cómputo y seguridad</h3>
+                  <ul>
+                    <li>Compute: servidor local o cloud (según volumen y SLA).</li>
+                    <li>Almacenamiento: raw data + resultados + backups (3-2-1 recomendado).</li>
+                    <li>Accesos: roles (mínimo privilegio), logs, y cifrado en reposo/en tránsito.</li>
+                    <li>Gestión de secretos, auditoría y continuidad operativa.</li>
+                  </ul>
+                  <div class="meta">
+                    <span class="chip">Cumplimiento: privacidad</span>
+                    <span class="chip w">Riesgo: fuga de datos</span>
+                    <span class="chip ok">Entrega: control de acceso</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="step">
+                <div class="num">4</div>
+                <div>
+                  <h3>Interpretación clínica + reporte</h3>
+                  <ul>
+                    <li>Plantillas de reporte (oncología: terapias, ensayos, evidencia).</li>
+                    <li>Curación: revisión por especialista / comité molecular si aplica.</li>
+                    <li>Entrega: PDF + datos estructurados para CRM/expediente.</li>
+                    <li>Retroalimentación clínica para mejorar el sistema (loop de aprendizaje).</li>
+                  </ul>
+                  <div class="meta">
+                    <span class="chip brand">Sanaré: contexto clínico</span>
+                    <span class="chip brand">Nomad: interpretación técnica</span>
+                    <span class="chip ok">Entrega: reporte accionable</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="step">
+                <div class="num">5</div>
+                <div>
+                  <h3>Gobernanza de datos (calidad, trazabilidad, auditoría)</h3>
+                  <ul>
+                    <li>Versionado de pipelines + datasets (qué cambió, cuándo y por qué).</li>
+                    <li>QC en cada etapa + métricas (cobertura, error, concordancia).</li>
+                    <li>Trazabilidad: muestra ↔ corrida ↔ análisis ↔ reporte.</li>
+                    <li>Auditorías internas y control de cambios.</li>
+                  </ul>
+                  <div class="meta">
+                    <span class="chip ok">Lo que no se audita, no escala</span>
+                    <span class="chip">Entrega: bitácoras y dashboards</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="step">
+                <div class="num">6</div>
+                <div>
+                  <h3>Producto: analítica, investigación y modelos</h3>
+                  <ul>
+                    <li>Repositorios de cohortes (anonimizadas) para investigación.</li>
+                    <li>Modelos: estratificación de riesgo, predicción de respuesta, etc.</li>
+                    <li>KPIs clínicos: outcomes, tiempos, adherencia, toxicidad.</li>
+                    <li>Publicaciones y evidencia real (RWE).</li>
+                  </ul>
+                  <div class="meta">
+                    <span class="chip">Resultado: medicina de precisión</span>
+                    <span class="chip ok">Impacto: decisiones más rápidas</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ======= TAB: INTEGRACION ======= -->
+          <section id="tab-integracion" class="tabPanel" style="display:none">
+            <div class="callout">
+              <strong>Idea central:</strong> El biobanco es la <b>fábrica de muestras</b> y la bioinformática es la
+              <b>fábrica de datos</b>. Juntas crean una plataforma de alto valor para oncología y alta especialidad.
+            </div>
+
+            <div style="height:12px"></div>
+
+            <div class="twoCol">
+              <div class="acc open">
+                <button type="button" class="accBtn">
+                  <div>
+                    <b>Qué aporta Sanaré</b><br>
+                    <span>Clínica, captación, consentimiento, contexto médico</span>
+                  </div>
+                  <span class="chev">▾</span>
+                </button>
+                <div class="panel">
+                  <ul>
+                    <li>Acceso a pacientes, episodios clínicos, consentimiento y seguimiento.</li>
+                    <li>Operación clínica/laboratorio: toma de muestra, tiempos, cadena de custodia.</li>
+                    <li>Calidad clínica y alineación con necesidades reales del médico.</li>
+                    <li>Integración con servicios (infusión, oncología, alta especialidad).</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="acc open">
+                <button type="button" class="accBtn">
+                  <div>
+                    <b>Qué aporta Nomad Genetics</b><br>
+                    <span>Genómica, pipelines, interpretación y producto de datos</span>
+                  </div>
+                  <span class="chev">▾</span>
+                </button>
+                <div class="panel">
+                  <ul>
+                    <li>Procesamiento genómico y bioinformático (QC, pipelines, interpretación).</li>
+                    <li>Reporte clínico estructurado y reproducible.</li>
+                    <li>Capacidad de construir cohortes y analítica (RWE).</li>
+                    <li>Escalamiento tecnológico: automatización, dashboards, seguridad.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div style="height:12px"></div>
+
+            <div class="acc">
+              <button type="button" class="accBtn">
+                <div>
+                  <b>Flujo integrado (resumen)</b><br>
+                  <span>Paciente → muestra → biobanco → análisis → reporte → mejora clínica</span>
+                </div>
+                <span class="chev">▾</span>
+              </button>
+              <div class="panel">
+                <ol>
+                  <li><b>Sanaré</b> obtiene consentimiento y toma muestra con SOPs.</li>
+                  <li><b>Biobanco</b> registra, alicota, almacena y traza ubicación/condición.</li>
+                  <li><b>Nomad</b> recibe (si aplica), procesa, analiza y genera resultados versionados.</li>
+                  <li><b>Reporte</b> se entrega a médico/paciente y se integra al expediente/CRM.</li>
+                  <li><b>Aprendizaje</b>: outcomes retroalimentan protocolos y modelos.</li>
+                </ol>
+              </div>
+            </div>
+
+            <div style="height:12px"></div>
+
+            <div class="callout">
+              <strong>Tip de implementación:</strong> arranquen con un <b>MVP</b> de 1–2 tipos de muestra (ej. sangre/plasma)
+              + 1 pipeline (ej. biomarcadores/variantes) y escalen por fases. Esto baja riesgo y acelera evidencia.
+            </div>
+          </section>
+        </div>
+
+        <div class="bd" style="padding-top:0">
+          <div class="footer">
+            Nota: Este documento es una “guía operativa”. Puedes adaptarlo a tus SOPs reales, sedes y proveedores.
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Checklist + "Qué tenemos" -->
+      <div class="card">
+        <div class="hd">
+          <div>
+            <h2>Checklist (lo necesario para producirlo)</h2>
+            <p>Marca lo que ya tienen. Se guarda automáticamente en este navegador.</p>
+          </div>
+          <span class="badge" id="scopeHint">Checklist: Biobanco</span>
+        </div>
+
+        <div class="bd">
+
+          <div class="mini">
+            <div class="progress" aria-label="progreso">
+              <div class="bar" id="progressBar"></div>
+            </div>
+            <div class="pct" id="progressText">0% completado</div>
+          </div>
+
+          <div style="height:10px"></div>
+
+          <!-- Checklist switches content based on tab -->
+          <div id="checklist" class="checklist"></div>
+
+          <div style="height:14px"></div>
+
+          <div class="acc open">
+            <button type="button" class="accBtn">
+              <div>
+                <b>Qué tenemos hasta el momento</b><br>
+                <span>Sanaré + Nomad (editable)</span>
+              </div>
+              <span class="chev">▾</span>
+            </button>
+            <div class="panel">
+              <div class="twoCol">
+                <div class="callout">
+                  <strong>Sanaré (hoy)</strong>
+                  <ul>
+                    <li>Operación clínica y servicios de alta especialidad (contexto médico/paciente).</li>
+                    <li>Capacidad de captación y seguimiento del paciente (flujo de atención).</li>
+                    <li>Potencial para toma de muestra en sedes (con SOPs a formalizar).</li>
+                    <li>Marca y comunicación enfocada a experiencia del paciente.</li>
+                  </ul>
+                  <small style="color:var(--muted2)">
+                    *Ajusta esta lista a tus módulos actuales (CRM, sedes, procesos internos).
+                  </small>
+                </div>
+
+                <div class="callout">
+                  <strong>Nomad Genetics (hoy)</strong>
+                  <ul>
+                    <li>Enfoque en genética/genómica y diagnósticos avanzados.</li>
+                    <li>Capacidad de análisis e interpretación (bioinformática/pipelines).</li>
+                    <li>Generación de reportes y estructuración de resultados.</li>
+                    <li>Base tecnológica para automatizar flujos de datos y dashboards.</li>
+                  </ul>
+                  <small style="color:var(--muted2)">
+                    *Ajusta con tus pipelines reales, paneles, laboratorio aliado, etc.
+                  </small>
+                </div>
+              </div>
+
+              <div style="height:10px"></div>
+
+              <div class="acc">
+                <button type="button" class="accBtn">
+                  <div>
+                    <b>Próximos “quick wins” (30-60 días)</b><br>
+                    <span>Lo mínimo para arrancar sin fricción</span>
+                  </div>
+                  <span class="chev">▾</span>
+                </button>
+                <div class="panel">
+                  <ul>
+                    <li>Definir 1–2 tipos de muestra + SOP v1 + etiquetas/IDs únicos.</li>
+                    <li>Formato de consentimiento v1 + política de acceso a muestras.</li>
+                    <li>Registro simple tipo LIMS (aunque sea una tabla/Firestore al inicio).</li>
+                    <li>Pipeline bioinformático versionado (MVP) + plantilla de reporte.</li>
+                    <li>Dashboard mínimo: inventario de muestras + estatus de análisis.</li>
+                  </ul>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <div style="height:12px"></div>
+
+          <div class="acc">
+            <button type="button" class="accBtn">
+              <div>
+                <b>Roles recomendados</b><br>
+                <span>Quién debe hacer qué</span>
+              </div>
+              <span class="chev">▾</span>
+            </button>
+            <div class="panel">
+              <ul>
+                <li><b>Dirección médica (Sanaré):</b> criterios clínicos, consentimiento, pertinencia.</li>
+                <li><b>Calidad/QA:</b> SOPs, auditoría, CAPA, trazabilidad.</li>
+                <li><b>Lab lead:</b> procesamiento, cadena de custodia, control de inventario.</li>
+                <li><b>Bioinformática (Nomad):</b> pipelines, QC, interpretación, reportes.</li>
+                <li><b>Data/Security:</b> accesos, cifrado, backups, logging.</li>
+                <li><b>Operaciones:</b> compras, mantenimiento, continuidad (UPS/planta).</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="footer">
+            Sugerencia: úsalo como “documento vivo” y conviértelo en checklist operativo por sede.
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== Acordeones ======
+    document.querySelectorAll('.accBtn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const acc = btn.closest('.acc');
+        acc.classList.toggle('open');
+      });
+    });
+
+    // ====== Tabs ======
+    const tabs = Array.from(document.querySelectorAll('.tab'));
+    const panels = {
+      biobanco: document.getElementById('tab-biobanco'),
+      bioinfo: document.getElementById('tab-bioinfo'),
+      integracion: document.getElementById('tab-integracion'),
+    };
+    const tabHint = document.getElementById('tabHint');
+    const scopeHint = document.getElementById('scopeHint');
+
+    const STORAGE_KEY = 'sanare_biobanco_bioinfo_checklist_v1';
+    const state = loadState();
+
+    // ====== Checklist data ======
+    const checklistData = {
+      biobanco: [
+        { id:'bb_legal_1', title:'Consentimiento informado (v1)', desc:'Uso clínico + investigación + uso secundario, firmado y trazable.' },
+        { id:'bb_legal_2', title:'Comité / revisión ética', desc:'Interno o aliado, con proceso para aprobar proyectos y acceso a muestras.' },
+        { id:'bb_ops_1', title:'Catálogo de muestras (MVP)', desc:'Definir 1–2 tipos de muestra, volúmenes, tiempos máximos y criterios.' },
+        { id:'bb_ops_2', title:'SOPs (toma, transporte, recepción)', desc:'Cadena de custodia y tiempos críticos (ej. tiempo a congelación).' },
+        { id:'bb_ops_3', title:'SOPs (procesamiento y alicuotado)', desc:'Centrifugado, etiquetas, alícuotas, condiciones, QC.' },
+        { id:'bb_infra_1', title:'Almacenamiento controlado', desc:'-80°C / congeladores / LN2 (si aplica), alarmas y monitoreo.' },
+        { id:'bb_infra_2', title:'Continuidad (UPS/planta)', desc:'Plan de respaldo eléctrico + contingencias + bitácoras.' },
+        { id:'bb_digital_1', title:'Identificadores y trazabilidad', desc:'ID único: paciente→muestra→alícuota→ubicación (rack/box/posición).' },
+        { id:'bb_digital_2', title:'Registro tipo LIMS (MVP)', desc:'Puede iniciar como tabla/Firestore; debe soportar auditoría.' },
+        { id:'bb_access_1', title:'Política de acceso a muestras', desc:'Solicitud, aprobación, MTA, entrega, y retorno de resultados.' },
+      ],
+      bioinfo: [
+        { id:'bi_data_1', title:'Diccionario de datos y nomenclatura', desc:'Estandarizar archivos (FASTQ/BAM/VCF), metadatos y versiones.' },
+        { id:'bi_sec_1', title:'Pseudonimización y control PHI', desc:'Evitar datos identificables en análisis; roles y permisos.' },
+        { id:'bi_pipe_1', title:'Pipeline MVP versionado', desc:'QC + análisis principal (según estudio), reproducible (Docker + workflow).' },
+        { id:'bi_pipe_2', title:'QC y métricas de calidad', desc:'Cobertura, error, contaminación, concordancia (según el caso).' },
+        { id:'bi_infra_1', title:'Infra de cómputo (local/cloud)', desc:'Definir SLA, costos y escalamiento por volumen.' },
+        { id:'bi_infra_2', title:'Almacenamiento + backups (3-2-1)', desc:'Raw data + resultados + copias; cifrado y auditoría.' },
+        { id:'bi_report_1', title:'Plantilla de reporte clínico', desc:'Estructurado, trazable, con interpretación y evidencia.' },
+        { id:'bi_review_1', title:'Revisión por especialista', desc:'Curación/validación (comité molecular si aplica).' },
+        { id:'bi_integr_1', title:'Integración con LIMS/biobanco', desc:'Muestra ↔ corrida ↔ análisis ↔ reporte, end-to-end.' },
+        { id:'bi_prod_1', title:'Tablero mínimo (MVP)', desc:'Estatus de corridas, tiempos, calidad, entregas y alertas.' },
+      ],
+      integracion: [
+        { id:'in_mvp_1', title:'Caso de uso MVP (oncología)', desc:'Definir 1 enfermedad/servicio, qué se colecta y qué se reporta.' },
+        { id:'in_flow_1', title:'Flujo integrado documentado', desc:'Paciente→muestra→biobanco→análisis→reporte→seguimiento.' },
+        { id:'in_roles_1', title:'RACI / responsables', desc:'Quién aprueba, quién ejecuta, quién audita, quién entrega.' },
+        { id:'in_kpi_1', title:'KPIs operativos', desc:'Tiempo a procesamiento, rechazos, TAT de análisis, completitud.' },
+        { id:'in_model_1', title:'Modelo de negocio/alianzas', desc:'Convenios, servicios, investigación, co-desarrollo y acceso.' },
+        { id:'in_loop_1', title:'Loop de aprendizaje', desc:'Outcomes y feedback clínico para mejorar protocolos y pipelines.' },
+      ]
+    };
+
+    function loadState(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : { activeTab: 'biobanco', checks: {} };
+      }catch(e){
+        return { activeTab: 'biobanco', checks: {} };
+      }
+    }
+    function saveState(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function setActiveTab(key){
+      state.activeTab = key;
+      saveState();
+
+      tabs.forEach(t=>{
+        const is = t.dataset.tab === key;
+        t.classList.toggle('active', is);
+        t.setAttribute('aria-selected', is ? 'true' : 'false');
+        t.tabIndex = is ? 0 : -1;
+      });
+
+      Object.keys(panels).forEach(k=>{
+        panels[k].style.display = (k === key) ? 'block' : 'none';
+      });
+
+      tabHint.textContent = 'Modo: ' + (key === 'biobanco' ? 'Biobanco' : key === 'bioinfo' ? 'Bioinformática' : 'Integración');
+      scopeHint.textContent = 'Checklist: ' + (key === 'biobanco' ? 'Biobanco' : key === 'bioinfo' ? 'Bioinformática' : 'Integración');
+
+      renderChecklist(key);
+    }
+
+    // ====== Checklist rendering ======
+    const checklistEl = document.getElementById('checklist');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+
+    function renderChecklist(scope){
+      const items = checklistData[scope] || [];
+      checklistEl.innerHTML = '';
+
+      items.forEach(item=>{
+        const checked = !!state.checks[item.id];
+
+        const label = document.createElement('label');
+        label.className = 'ck' + (checked ? ' done' : '');
+
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.checked = checked;
+        input.addEventListener('change', ()=>{
+          state.checks[item.id] = input.checked;
+          label.classList.toggle('done', input.checked);
+          saveState();
+          updateProgress(scope);
+        });
+
+        const t = document.createElement('div');
+        t.className = 't';
+        t.innerHTML = `<b>${escapeHtml(item.title)}</b><small>${escapeHtml(item.desc)}</small>`;
+
+        label.appendChild(input);
+        label.appendChild(t);
+        checklistEl.appendChild(label);
+      });
+
+      updateProgress(scope);
+    }
+
+    function updateProgress(scope){
+      const items = checklistData[scope] || [];
+      const total = items.length || 1;
+      const done = items.reduce((acc, it)=> acc + (state.checks[it.id] ? 1 : 0), 0);
+      const pct = Math.round((done / total) * 100);
+      progressBar.style.width = pct + '%';
+      progressText.textContent = `${pct}% completado · ${done}/${total}`;
+    }
+
+    function escapeHtml(str){
+      return (str || '').replace(/[&<>"']/g, m => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[m]));
+    }
+
+    // Tab click handlers
+    tabs.forEach(t=>{
+      t.addEventListener('click', ()=> setActiveTab(t.dataset.tab));
+      t.addEventListener('keydown', (e)=>{
+        if(e.key === 'Enter' || e.key === ' '){
+          e.preventDefault();
+          setActiveTab(t.dataset.tab);
+        }
+      });
+    });
+
+    // Reset
+    document.getElementById('btnReset').addEventListener('click', ()=>{
+      state.checks = {};
+      saveState();
+      renderChecklist(state.activeTab);
+    });
+
+    // Init
+    setActiveTab(state.activeTab || 'biobanco');
+  </script>
+</body>
+</html>
